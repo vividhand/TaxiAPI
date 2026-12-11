@@ -1,3 +1,4 @@
+[🇵🇱 Polski](README.md) | [🇷🇺 Русский](README.ru.md)
 # TaxiAPI
 
 REST API для сервиса такси, разработанный с помощью FastAPI  
