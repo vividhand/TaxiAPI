@@ -1,4 +1,4 @@
-[🇵🇱 Polski](README.md) | [🇷🇺 Русский](README.ru.md) | [🇬🇧 English](README.en.md)
+[🇵🇱 Polski](README.md) | [🇷🇺 Русский](README.ru.md)
 # TaxiAPI
 
 REST API dla systemu obsługi przejazdów taksówkowych, stworzone przy użyciu FastAPI.
