@@ -4,12 +4,12 @@ from sqlalchemy.orm import sessionmaker, DeclarativeBase
 from sqlalchemy.orm import mapped_column
 from typing import Annotated
 import enum
-import sys
+from pathlib import Path
 load_dotenv()
-path = sys.path[1].replace("\\", "/")
-path = path.replace("api", "core")
 id_type = Annotated[int, mapped_column(primary_key=True)]
-url = fr"sqlite:///{path}/database.db"
+BASE_DIR = Path(__file__).resolve().parent.parent
+url = f"sqlite:///{(BASE_DIR / 'database.db').as_posix()}"
+print(url)
 engine = create_engine(url=url, echo=False)
 class Base(DeclarativeBase):
     ...
