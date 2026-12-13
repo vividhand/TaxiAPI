@@ -26,7 +26,7 @@ async def send_email_to_driver(order_id: int, email: str, user_fullname: str, lo
 
     message.set_content(f"New order with passenger: {user_fullname}. Location: {location}."
                         f"Confirm your order on the website! Order code: {order_code}.\n"
-                        f"Order token: {token})")
+                        f"Order token: {token}")
     driver_id = get_driver_id(email=email).id
     if driver_id is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Driver not found")
@@ -39,7 +39,7 @@ async def send_email_to_driver(order_id: int, email: str, user_fullname: str, lo
 
     result = await aiosmtplib.send(
         message,
-        hostname="sandbox.smtp.mailtrap.io",
+        hostname="sandbox.smtp.eu.mailtrap.io",
         port=2525,
         username=os.getenv("SANDBOX_USERNAME"),
         password=os.getenv("SANDBOX_PASSWORD"),
@@ -63,10 +63,11 @@ async def send_email_to_verify(email: str, subject: str, token: str):
 
     result = await aiosmtplib.send(
         message,
-        hostname="sandbox.smtp.mailtrap.io",
+        hostname="sandbox.smtp.eu.mailtrap.io",
         port=2525,
         username=os.getenv("SANDBOX_USERNAME"),
         password=os.getenv("SANDBOX_PASSWORD"),
         start_tls=True,
+        timeout=20
     )
     return result

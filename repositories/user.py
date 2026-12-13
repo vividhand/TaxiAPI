@@ -1,6 +1,6 @@
 from core.setting import engine
 from sqlalchemy.orm import Session
-from sqlalchemy import select
+from sqlalchemy import select, update
 from models import UsersOrm, EmailVerificationOrm
 
 class UserRepositories:
@@ -30,3 +30,8 @@ class UserRepositories:
             request = select(UsersOrm).where(UsersOrm.id == user_id)
             response = sess.execute(request).scalars().first()
             return response
+    def make_admin(self, user_id: int):
+        with self.session as sess:
+            request = update(UsersOrm).where(UsersOrm.id == user_id).values(is_admin = True)
+            sess.execute(request)
+            sess.commit()

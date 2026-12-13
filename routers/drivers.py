@@ -16,6 +16,7 @@ def verify_order(order_token: str, code: int, role: dict = Depends(get_user_role
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid order token")
     if order_data.it_expired:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Code has been expired")
+    order_data.expires_at = order_data.expires_at.replace(tzinfo=UTC)
     if order_data.expires_at < datetime.now(UTC):
         order_ver_conn.deactivate_code(token=order_data.token)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Code has been expired")

@@ -48,6 +48,8 @@ def verify_user(token: str, code: int, response: Response, user_connect: UserRep
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already verified")
 
     expires_at = verify_connect.select_expired_time(token=token)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=UTC)
     if datetime.now(UTC) > expires_at:
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Verification code has expired")
 
@@ -109,7 +111,7 @@ def refresh_access_token(response: Response, refresh_token: str | None = Cookie(
     token_data = refresh_connect.get_token_data_by_jti(jti=decoded_token.get("jti"))
     if token_data is None:
         raise unauthorized_error
-
+    token_data.expires_at = token_data.expires_at.replace(tzinfo=UTC)
     if token_data.expires_at < datetime.now(UTC):
          raise unauthorized_error
 

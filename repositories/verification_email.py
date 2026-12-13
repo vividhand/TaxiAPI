@@ -1,4 +1,6 @@
 from datetime import datetime, UTC, timedelta
+
+from pyasn1_modules.rfc3739 import id_pda
 from sqlalchemy import select, update, delete
 from sqlalchemy.orm import Session
 from core.setting import engine
@@ -43,9 +45,20 @@ class EmailVerifyRepositories:
 
     def deactivate_old_code(self, user_id: int) -> None:
         with self.session as sess:
-            request_select = select(EmailVerificationOrm.token).join(UsersOrm, EmailVerificationOrm.user_id == UsersOrm.id).where(UsersOrm.id == user_id)
-            token = sess.execute(request_select)
-            request_delete = delete(EmailVerifyRepositories).where(EmailVerificationOrm.token == token)
-            sess.execute(request_delete)
+            request_update = update(EmailVerificationOrm).where(EmailVerificationOrm.user_id == user_id and EmailVerificationOrm.it_expired == False).values(it_expired=True)
+            sess.execute(request_update)
             sess.commit()
+
+    def get_all(self):
+        with self.session as sess:
+            requests_select = select(EmailVerificationOrm)
+            return sess.execute(requests_select).all()
+
+    def deactivate_old_codes(self, list_id: list) -> None:
+        with self.session as sess:
+            request_update = update(EmailVerificationOrm).where(EmailVerificationOrm.id.in_(list_id)).values(it_expired=True)
+            sess.execute(request_update)
+            sess.commit()
+            print("is ok")
+
 

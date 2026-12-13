@@ -1,22 +1,19 @@
 from sqlalchemy import create_engine
 from dotenv import load_dotenv
 from sqlalchemy.orm import sessionmaker, DeclarativeBase
-import os
 from sqlalchemy.orm import mapped_column
 from typing import Annotated
 import enum
-
+import sys
 load_dotenv()
-
+path = sys.path[1].replace("\\", "/")
+path = path.replace("api", "core")
 id_type = Annotated[int, mapped_column(primary_key=True)]
-url = f"postgresql://{os.getenv("DB_USER")}:{os.getenv("DB_PASSWORD")}@{os.getenv("DB_HOST")}/{os.getenv("DB_NAME")}"
+url = fr"sqlite:///{path}/database.db"
 engine = create_engine(url=url, echo=False)
-
 class Base(DeclarativeBase):
     ...
-
 session = sessionmaker(engine)
-
 class OrderStatus(enum.Enum):
     on_way = "on_way"
     waiting = "waiting"
