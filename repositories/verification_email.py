@@ -59,6 +59,4 @@ class EmailVerifyRepositories:
             request_update = update(EmailVerificationOrm).where(EmailVerificationOrm.id.in_(list_id)).values(it_expired=True)
             sess.execute(request_update)
             sess.commit()
-            print("is ok")
-
 

@@ -33,3 +33,14 @@ class OrderVerifyRepositories:
             request_update = update(OrdersOrm).where(OrdersOrm.id==response).values(status=OrderStatus.on_way)
             sess.execute(request_update)
             sess.commit()
+
+    def get_all(self):
+        with self.session as sess:
+            requests_select = select(OrdersVerificationOrm)
+            return sess.execute(requests_select).all()
+
+    def deactivate_old_codes(self, list_id: list) -> None:
+        with self.session as sess:
+            request_update = update(OrdersVerificationOrm).where(OrdersVerificationOrm.id.in_(list_id)).values(it_expired=True)
+            sess.execute(request_update)
+            sess.commit()

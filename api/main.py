@@ -3,12 +3,16 @@ from fastapi import FastAPI
 from routers import rt_drivers, rt_auth, rt_users, rt_admins
 from core import create_tables
 from contextlib import asynccontextmanager
-from services import deactivate_expired_tokens
+from services import (deactivate_expired_order_tokens, deactivate_expired_refresh_tokens, deactivate_expired_email_tokens)
 import asyncio
+
 async def timer():
     while True:
-        await asyncio.to_thread(deactivate_expired_tokens)
+        await asyncio.to_thread(deactivate_expired_order_tokens)
+        await asyncio.to_thread(deactivate_expired_refresh_tokens)
+        await asyncio.to_thread(deactivate_expired_email_tokens)
         await asyncio.sleep(60)
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     task = asyncio.create_task(timer())

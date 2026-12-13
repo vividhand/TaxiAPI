@@ -46,3 +46,13 @@ class RefreshTokensRepositories:
             request = update(RefreshTokensOrm).where(RefreshTokensOrm.jti == jti).values(is_revoked = True)
             sess.execute(request)
             sess.commit()
+    def get_all(self):
+        with self.session as sess:
+            requests_select = select(RefreshTokensOrm)
+            return sess.execute(requests_select).all()
+
+    def deactivate_old_codes(self, list_id: list) -> None:
+        with self.session as sess:
+            request_update = update(RefreshTokensOrm).where(RefreshTokensOrm.id.in_(list_id)).values(it_expired=True)
+            sess.execute(request_update)
+            sess.commit()
