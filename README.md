@@ -40,9 +40,9 @@ REST API dla systemu obsługi przejazdów taksówkowych, stworzone przy użyciu 
 
 <img alt="Python" src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Python-logo-notext.svg/1280px-Python-logo-notext.svg.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=thumbnail" width="30" height="30"/>
 
-**System zarządzania bazą danych – [PostgreSQL](https://www.postgresql.org/)**
+**System zarządzania bazą danych – [SQLite](https://www.sqlite.org/)**
 
-<img alt="PostgreSQL" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Postgresql_elephant.svg/250px-Postgresql_elephant.svg.png?utm_source=en.wikipedia.org&utm_campaign=parser&utm_content=thumbnail" width="30" height="30"/>
+<img alt="SQLite" src="https://cdn.shopaccino.com/igmguru/products/sqlite-course-online-1105552336759641m-69177384097472_l.webp?v=549" width="60" height="45"/>
 
 **[SQLAlchemy](https://www.sqlalchemy.org/)**
 
@@ -92,32 +92,27 @@ TaxiAPI/
 ### Przykładowy plik konfiguracyjny `TaxiAPI/core/.env`
 
 ```python
-DB_USER=username
-DB_PASSWORD=password
-DB_HOST=database host
-DB_PORT=database port
-DB_NAME=database name
 SANDBOX_USERNAME=username
 SANDBOX_PASSWORD=password
 ```
 
-Zmienne `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` oraz `DB_NAME` są wykorzystywane do konfiguracji połączenia z bazą danych w pliku `core/setting.py`.
-
+Link do bazy danych sqlite
 ```python
-url = f"postgresql://{os.getenv("DB_USER")}:{os.getenv("DB_PASSWORD")}@{os.getenv("DB_HOST")}/{os.getenv("DB_NAME")}"
+url = fr"sqlite:///{path}/database.db"
 ```
 
 Zmienne `SANDBOX_USERNAME` i `SANDBOX_PASSWORD` służą do symulowania wysyłania wiadomości e-mail za pośrednictwem platformy [Mailtrap](https://mailtrap.io/) w pliku `service/send_email.py`.
 
 ```python
 result = await aiosmtplib.send(
-    message,
-    hostname="sandbox.smtp.mailtrap.io",
-    port=2525,
-    username=os.getenv("SANDBOX_USERNAME"),
-    password=os.getenv("SANDBOX_PASSWORD"),
-    start_tls=True,
-)
+        message,
+        hostname="sandbox.smtp.eu.mailtrap.io",
+        port=2525,
+        username=os.getenv("SANDBOX_USERNAME"),
+        password=os.getenv("SANDBOX_PASSWORD"),
+        start_tls=True,
+        timeout=20
+    )
 ```
 
 ---
@@ -129,4 +124,3 @@ result = await aiosmtplib.send(
   - [ ] Zarządzanie pojazdami
   - [ ] Dodatkowe opcje konfiguracji i zarządzania kontem
   - [ ] Rozszerzenie uprawnień i funkcjonalności roli administratora
-  - [ ] Pr
