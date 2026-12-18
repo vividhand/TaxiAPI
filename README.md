@@ -1,4 +1,4 @@
-[🇵🇱 Polski](README.md) | [🇷🇺 Русский](README.ru.md)
+[🇵🇱 Polski](README.md) | [🇷🇺 Русский](README.ru.md) | [en English](README.en.md)
 # TaxiAPI
 
 REST API dla systemu obsługi przejazdów taksówkowych, stworzone przy użyciu FastAPI.
@@ -86,6 +86,32 @@ TaxiAPI/
 - `/routers` – endpointy REST API
 - `/schemas` – schematy Pydantic
 - `/service` – logika biznesowa aplikacji
+- 
+---
+
+Tworzenie kluczy .pem:
+1) Otwórz PowerShell  
+2) Zainstaluj OpenSSL: 
+```pwsh
+    winget install ShiningLight.OpenSSL.Light
+```
+3) Dodaj OpenSSL do ścieżki:
+```pwsh
+    [Environment]::SetEnvironmentVariable(„Path”, $env:Path + „;C:\Program Files\OpenSSL-Win64\bin”, „User”)
+```
+4) Zamknij i ponownie otwórz PowerShell
+5) Przejdź do głównego katalogu projektu:
+```pwsh
+    cd C:\TaxiAPI
+```
+6) Utwórz klucz prywatny (nie pokazuj go nikomu):
+```pwsh
+    openssl genrsa -out certs/private.pem 2048
+```
+7) Za pomocą klucza prywatnego utwórz klucz publiczny (możesz go udostępniać):
+```pwsh
+    openssl rsa -in certs/private.pem -pubout -out certs/public.pem
+```
 
 ---
 
@@ -124,3 +150,52 @@ result = await aiosmtplib.send(
   - [ ] Zarządzanie pojazdami
   - [ ] Dodatkowe opcje konfiguracji i zarządzania kontem
   - [ ] Rozszerzenie uprawnień i funkcjonalności roli administratora
+
+## Instalacja w systemie Windows
+1) Zainstaluj Python (wersja co najmniej 3.12) ze strony oficjalnej: https://www.python.org/
+2) Koniecznie zaznacz opcję „Add to PATH” | „Dodaj do PATH”  
+<img alt="Python" src="https://education.launchcode.org/lchs/_images/win-python-installer.png" width="706" height="449"/>  
+3) Pobierz projekt z serwisu GitHub na dysk C:\ -> C:\TaxiAPI
+4) Przejdź do katalogu głównego projektu i aktywuj wirtualne środowisko Python:
+```pwsh
+    cd C:\TaxiAPI
+    python -m venv venv
+    venv\Scripts\activate
+```
+5) Zainstaluj wszystkie zależności w wirtualnym środowisku:
+```pwsh
+    python -m pip install -r requirements.txt 
+```
+6) Zainstaluj openssl:
+```pwsh
+    winget install ShiningLight.OpenSSL.Light
+```
+7) Dodaj openssl do path:
+```pwsh
+    [Environment]::SetEnvironmentVariable(„Path”, $env:Path + „;C:\Program Files\OpenSSL-Win64\bin”, „User”)
+```
+8) Zamknij i ponownie otwórz PowerShell
+9) Przejdź do głównego katalogu projektu:
+```pwsh
+    cd C:\TaxiAPI
+```
+10) Utwórz klucz prywatny (nie udostępniaj go nikomu):
+```pwsh
+    openssl genrsa -out certs/private.pem 2048
+```
+11) Za pomocą klucza prywatnego utwórz klucz publiczny (możesz go udostępniać):
+```pwsh
+    openssl rsa -in certs/private.pem -pubout -out certs/public.pem
+```
+12) Zarejestruj się na stronie https://mailtrap.io/
+Utwórz środowisko testowe i dodaj nazwę użytkownika oraz hasło do pliku core/.env
+```python
+SANDBOX_USERNAME=username
+SANDBOX_PASSWORD=password
+```
+Tutaj będą przychodzić wiadomości.
+13) Uruchom Rest API za pomocą uvicorn:
+```pwsh
+    python -m uvicorn api.main:app --host 127.0.0.1 --port 60000
+```
+Możesz wybrać dowolny host i port i zastąpić nimi wartości 127.0.0.1 oraz 60000

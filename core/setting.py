@@ -9,7 +9,6 @@ load_dotenv()
 id_type = Annotated[int, mapped_column(primary_key=True)]
 BASE_DIR = Path(__file__).resolve().parent.parent
 url = f"sqlite:///{(BASE_DIR / 'database.db').as_posix()}"
-print(url)
 engine = create_engine(url=url, echo=False)
 class Base(DeclarativeBase):
     ...

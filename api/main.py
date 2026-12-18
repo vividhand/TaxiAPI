@@ -1,4 +1,10 @@
-import uvicorn
+from pathlib import Path
+import sys
+path = Path(__file__).resolve().parent.parent.parent
+if path != Path("C:/"):
+    print("Please move /TaxiAPI directly to the C: drive.")
+    sys.exit(1)
+
 from fastapi import FastAPI
 from routers import rt_drivers, rt_auth, rt_users, rt_admins
 from core import create_tables
@@ -22,11 +28,9 @@ async def lifespan(app: FastAPI):
         await task
     except asyncio.CancelledError:
         pass
+
 app = FastAPI(lifespan=lifespan)
 app.include_router(router=rt_users)
 app.include_router(router=rt_admins)
 app.include_router(router=rt_drivers)
 app.include_router(router=rt_auth)
-
-if "__main__" == __name__:
-    uvicorn.run("main:app", port=60000)

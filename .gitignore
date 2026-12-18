@@ -1,6 +1,6 @@
 #venv
 .venv/
-
+venv/
 #env
 .env
 
@@ -18,3 +18,4 @@ __pycache__/
 
 test.*
 .db
+database.db
