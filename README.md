@@ -154,8 +154,10 @@ result = await aiosmtplib.send(
 ## Instalacja w systemie Windows
 1) Zainstaluj Python (wersja co najmniej 3.12) ze strony oficjalnej: https://www.python.org/
 2) Koniecznie zaznacz opcję „Add to PATH” | „Dodaj do PATH”  
-<img alt="Python" src="https://education.launchcode.org/lchs/_images/win-python-installer.png" width="706" height="449"/>  
+<img alt="Python" src="https://education.launchcode.org/lchs/_images/win-python-installer.png" width="706" height="449"/>
+
 3) Pobierz projekt z serwisu GitHub na dysk C:\ -> C:\TaxiAPI
+
 4) Przejdź do katalogu głównego projektu i aktywuj wirtualne środowisko Python:
 ```pwsh
     cd C:\TaxiAPI
