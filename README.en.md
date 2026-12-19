@@ -134,7 +134,9 @@ The SANDBOX_USERNAME and SANDBOX_PASSWORD variables are used to simulate sending
 1) Install Python (version 3.12 or higher) from the official website: https://www.python.org/
 2) Be sure to check the box for “Add to PATH”
 <img alt="Python" src="https://education.launchcode.org/lchs/_images/win-python-installer.png" width="706" height="449"/>
+
 3) Download the project from GitHub to the C:\ drive -> C:\TaxiAPI
+
 4) Navigate to the project root and activate the Python virtual environment:
 ```pwsh
     cd C:\TaxiAPI
