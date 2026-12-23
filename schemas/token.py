@@ -8,5 +8,3 @@ class AuthJWTSchema(BaseModel):
     public_key: Path = BASE_DIR / "certs" / "jwt-public.pem"
     algorithm: str = "RS256"
     access_token_expr_time: int = 15
-
-jwt_schem = AuthJWTSchema()

@@ -4,56 +4,55 @@ from datetime import datetime, UTC, timedelta
 import jwt
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Cookie, Response
 from starlette import status
-from auth.depends import get_user_repositories, get_email_ver_repositories, get_refresh_tokens_repositories, \
-    verify_auth_user
-from auth.utils import email_validate, password_validate, hash_password, create_access_token, create_refresh_token, \
-    hash_token, REFRESH_TOKEN_EXPIRE_DAYS, jwt_decode, REFRESH_TOKEN_TYPE, verify_token
+
+from auth import (email_validate, password_validate, hash_password, create_access_token, create_refresh_token, \
+    hash_token, REFRESH_TOKEN_EXPIRE_DAYS, jwt_decode, REFRESH_TOKEN_TYPE, verify_token, get_user_repositories, \
+                  get_email_ver_repositories, get_refresh_tokens_repositories, verify_auth_user)
+
 from repositories import UserRepositories, EmailVerifyRepositories, RefreshTokensRepositories
-from schemas import NewUserSchema
+from schemas import RegisterSchema, ResendEmailVerificationCodeSchema, VerifyAccountSchema
 from services import send_email_to_verify, verify_email
 
 rt = APIRouter(prefix="/auth", tags=["Authorization"])
 
-
-@rt.post("/register", summary="Sign up")
-def register_user(user: NewUserSchema, back_task: BackgroundTasks, user_connect: UserRepositories = Depends(get_user_repositories)):
-    checked_email = email_validate(user.email)
-    checked_password = password_validate(user.password)
+@rt.post(path="/register", summary="Sign up")
+def register_account(account_data: RegisterSchema, back_task: BackgroundTasks, user_connect: UserRepositories = Depends(get_user_repositories)):
+    checked_email = email_validate(account_data.email)
+    checked_password = password_validate(account_data.password)
     if (not checked_email) or (not checked_password):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email or password is invalid")
-    hashed_password = hash_password(user.password)
-    if user_connect.select_user_by_email(email=user.email) is None:
-        user_connect.add_user(full_name=user.fullname, email=user.email, password=hashed_password)
+    hashed_password = hash_password(account_data.password)
+    if user_connect.select_user_by_email(email=account_data.email) is None:
+        user_connect.add_user(full_name=account_data.fullname, email=account_data.email, password=hashed_password)
         token = secrets.token_urlsafe(32)
-        back_task.add_task(send_email_to_verify, email=user.email, subject="Your confirmation code. The code is valid for 5 minutes.", token=token)
+        back_task.add_task(send_email_to_verify, email=account_data.email, subject="Your confirmation code. The code is valid for 5 minutes.", token=token)
 
         return {"message": "User has been created",
                 "data": {"token": token}}
     raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already exists")
 
-
-@rt.post("/verify", summary="Verification user")
-def verify_user(token: str, code: int, response: Response, user_connect: UserRepositories = Depends(get_user_repositories),
+@rt.post(path="/verify", summary="Verification user")
+def verify_account(account_data: VerifyAccountSchema, response: Response, user_connect: UserRepositories = Depends(get_user_repositories),
                 verify_connect: EmailVerifyRepositories = Depends(get_email_ver_repositories),
                 refresh_connect: RefreshTokensRepositories = Depends(get_refresh_tokens_repositories)):
 
-    if not (verify_email(token=token, input_code=code)):
+    if not (verify_email(token=account_data.token, input_code=account_data.code)):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid verification code or token")
 
-    user_data = user_connect.select_user_by_verification_token(token=token)
+    user_data = user_connect.select_user_by_verification_token(token=account_data.token)
     if user_data is None:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid verification code or token")
 
     if user_data.is_verified:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="User already verified")
 
-    expires_at = verify_connect.select_expired_time(token=token)
+    expires_at = verify_connect.select_expired_time(token=account_data.token)
     if expires_at.tzinfo is None:
         expires_at = expires_at.replace(tzinfo=UTC)
     if datetime.now(UTC) > expires_at:
         raise HTTPException(status_code=status.HTTP_410_GONE, detail="Verification code has expired")
 
-    verify_connect.update_status(token=token)
+    verify_connect.update_status(token=account_data.token)
     jti = str(uuid.uuid4())
     access_payload = {
         "sub": str(user_data.id),
@@ -75,10 +74,10 @@ def verify_user(token: str, code: int, response: Response, user_connect: UserRep
     return {"message": "User has been verified",
             "data": {"access_token": access_token, "token_type": "bearer"}}
 
-@rt.post("/resend-verification-code", summary="Resend code")
-def resend_code(email: str, back_task: BackgroundTasks, user_connect: UserRepositories = Depends(get_user_repositories),
+@rt.post(path="/resend-verification-code", summary="Resend code")
+def resend_code(account_data: ResendEmailVerificationCodeSchema, back_task: BackgroundTasks, user_connect: UserRepositories = Depends(get_user_repositories),
                 verify_email_connect: EmailVerifyRepositories = Depends(get_email_ver_repositories)):
-    user_data = user_connect.select_user_by_email(email=email)
+    user_data = user_connect.select_user_by_email(email=account_data.email)
     if user_data is None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid email")
     if user_data.is_verified:
@@ -90,7 +89,7 @@ def resend_code(email: str, back_task: BackgroundTasks, user_connect: UserReposi
     return {"message": "New verification token",
             "data": {"token": token}}
 
-@rt.post("/refresh", summary="Refresh access token")
+@rt.post(path="/refresh", summary="Refresh access token")
 def refresh_access_token(response: Response, refresh_token: str | None = Cookie(default=None),
                          refresh_connect: RefreshTokensRepositories = Depends(get_refresh_tokens_repositories),
                          user_connect: UserRepositories = Depends(get_user_repositories)):
@@ -147,8 +146,7 @@ def refresh_access_token(response: Response, refresh_token: str | None = Cookie(
     return {"message": "Access token has been refreshed",
             "data": {"access_token": new_access_token, "token_type": 'bearer'}}
 
-
-@rt.post("/login", summary="Sign on")
+@rt.post(path="/login", summary="Sign on")
 def login_user(response: Response, user = Depends(verify_auth_user), refresh_conn: RefreshTokensRepositories = Depends(get_refresh_tokens_repositories)):
     jti = str(uuid.uuid4())
     access_payload = {

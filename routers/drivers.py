@@ -4,14 +4,15 @@ from repositories import OrderVerifyRepositories, OrderRepositories, ReviewsRepo
 from services import get_user_role
 from auth.depends import get_order_repositories, get_reviews_repositories, get_order_ver_repositories
 from core.setting import OrderStatus
+from schemas import VerifyOrderSchema, CompleteOrderSchema
 
 rt = APIRouter(tags=["Drivers"])
 
 @rt.post("/verify_order")
-def verify_order(order_token: str, code: int, role: dict = Depends(get_user_role), order_ver_conn: OrderVerifyRepositories = Depends(get_order_ver_repositories)):
+def verify_order(order: VerifyOrderSchema, role: dict = Depends(get_user_role), order_ver_conn: OrderVerifyRepositories = Depends(get_order_ver_repositories)):
     if role["role"] != "driver":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not a driver")
-    order_data = order_ver_conn.select_code_data(order_token=order_token)
+    order_data = order_ver_conn.select_code_data(order_token=order.order_token)
     if order_data is None:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid order token")
     if order_data.it_expired:
@@ -20,11 +21,11 @@ def verify_order(order_token: str, code: int, role: dict = Depends(get_user_role
     if order_data.expires_at < datetime.now(UTC):
         order_ver_conn.deactivate_code(token=order_data.token)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Code has been expired")
-    if not (order_data.code == code):
+    if not (order_data.code == order.code):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid verification code")
 
-    order_ver_conn.verify_order(token=order_token)
-    order_ver_conn.deactivate_code(token=order_token)
+    order_ver_conn.verify_order(token=order.order_token)
+    order_ver_conn.deactivate_code(token=order.order_token)
     return {"message": "Order has been verified",
             "data": {}}
 
@@ -37,13 +38,13 @@ def get_active_order(order_conn: OrderRepositories = Depends(get_order_repositor
             "data": orders}
 
 @rt.post("/complete-order")
-def complete_order(order_id: int, order_conn: OrderRepositories = Depends(get_order_repositories), role: dict = Depends(get_user_role)):
+def complete_order(order: CompleteOrderSchema, order_conn: OrderRepositories = Depends(get_order_repositories), role: dict = Depends(get_user_role)):
     if role["role"] != "driver":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not a driver")
-    order = order_conn.get_order_by_id(order_id=order_id)
-    if order.status == OrderStatus.completed:
+    order_data = order_conn.get_order_by_id(order_id=order.order_id)
+    if order_data.status == OrderStatus.completed:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Order already completed")
-    order_conn.update_status_order(order_id=order_id, order_status=OrderStatus.completed)
+    order_conn.update_status_order(order_id=order.order_id, order_status=OrderStatus.completed)
     return {"message": "Ok",
             "data": {}}
 

@@ -1,7 +1,10 @@
-import datetime
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, Field
 
-class NewUserSchema(BaseModel):
-    fullname: str = Field(min_length=4, max_length=64)
-    email: str = Field(min_length=1)
-    password: str = Field(min_length=1)
+class NewOrderSchema(BaseModel):
+    driver_email: str = Field(min_length=1, max_length=50)
+    location: str = Field(min_length=1, max_length=50)
+
+class NewReviewSchema(BaseModel):
+    driver_email: str = Field(min_length=1, max_length=50)
+    order_id: int
+    text: str = Field(min_length=10, max_length=200)

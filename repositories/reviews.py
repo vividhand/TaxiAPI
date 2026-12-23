@@ -7,7 +7,7 @@ class ReviewsRepositories:
     def __init__(self):
         self.session = Session(engine)
 
-    def add_review(self, user_id: int, order_id: int, driver_id: str, rate: int, text: str) -> None:
+    def add_review(self, user_id: int, order_id: int, driver_id: int, rate: int, text: str) -> None:
         with self.session as sess:
             new_review = ReviewsOrm(order_id= order_id, driver_id=driver_id, user_id=user_id, rate=rate, text=text)
             sess.add(new_review)

@@ -1,5 +1,5 @@
 import jwt
-from schemas.auth_jwt import jwt_schem
+from schemas import AuthJWTSchema
 import bcrypt
 from datetime import datetime, UTC, timedelta
 from password_validator import PasswordValidator
@@ -10,6 +10,8 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 15
 REFRESH_TOKEN_EXPIRE_DAYS = 15
 ACCESS_TOKEN_TYPE = "access_token"
 REFRESH_TOKEN_TYPE = "refresh_token"
+
+jwt_schem = AuthJWTSchema()
 
 def jwt_encode(expire_time: datetime, payload: dict, private_key: str = jwt_schem.private_key.read_text(), algorithm_: str = jwt_schem.algorithm):
     to_encode = payload.copy()
